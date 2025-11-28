@@ -1,0 +1,79 @@
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+
+
+    <TextView
+        android:id="@+id/select1p2p"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:layout_marginTop="250dp"
+        android:text="닉네임을 입력하세요"
+        android:textColor="#3E3F40"
+        android:textSize="60sp"
+        android:fontFamily="@font/pretendardbold" />
+
+    <TextView
+        android:id="@+id/player1"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:layout_marginTop="380dp"
+        android:layout_marginStart="150dp"
+        android:text="플레이어2"
+        android:fontFamily="@font/pretendardbold"
+        android:textColor="#007AFF"
+        android:textSize="30sp"
+        android:textStyle="bold" />
+
+    <com.google.android.material.card.MaterialCardView
+        android:layout_width="650dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="370dp"
+        android:layout_centerHorizontal="true"
+        app:strokeColor="#007AFF"
+        app:strokeWidth="2dp">
+
+        <EditText
+            android:id="@+id/player"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginVertical="3dp"
+            android:hint="이름 또는 별명 입력"
+            android:fontFamily="@font/pretendardbold"
+            android:paddingStart="30dp"
+            android:paddingEnd="30dp"
+            android:inputType="textPersonName"
+            android:textSize="25sp"
+            android:focusable="true"
+            android:focusableInTouchMode="true"
+            />
+    </com.google.android.material.card.MaterialCardView>
+
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/startbutton"
+        android:layout_width="300dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="600dp"
+        android:layout_centerHorizontal="true"
+        android:backgroundTint="#FFDD57"
+        >
+
+        <TextView
+            android:id="@+id/starttext"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingVertical="10dp"
+            android:gravity="center"
+            android:paddingStart="30dp"
+            android:paddingEnd="30dp"
+            android:text="START"
+            android:textSize="30sp"
+            android:fontFamily="@font/pretendardbold"
+            />
+    </com.google.android.material.card.MaterialCardView>
+
+</RelativeLayout>

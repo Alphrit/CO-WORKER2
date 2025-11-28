@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#FFFFFF">
+
+    <!-- 왼쪽 이미지 영역 (전체 높이, 가로 0.6 비율) -->
+    <FrameLayout
+        android:id="@+id/leftImageContainer"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toStartOf="@id/rightTextContainer"
+        app:layout_constraintHorizontal_weight="2.1">
+
+        <ImageView
+            android:id="@+id/imgEnergy"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:scaleType="centerCrop"
+            android:src="@drawable/img1"
+            android:contentDescription="@string/app_name" />
+
+
+    </FrameLayout>
+
+    <!-- 오른쪽 텍스트 영역 (가로 0.4 비율) -->
+    <LinearLayout
+        android:id="@+id/rightTextContainer"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:orientation="vertical"
+        android:gravity="center"
+        android:padding="24dp"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toEndOf="@id/leftImageContainer"
+        app:layout_constraintHorizontal_weight="2">
+
+        <TextView
+            android:id="@+id/tvTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="목적지로\n이동중입니다"
+            android:textColor="#000000"
+            android:textSize="80sp"
+            android:textStyle="bold"
+            android:gravity="center"
+            android:textAlignment="center" />
+        <TextView
+            android:id="@+id/tvTitle2"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text=""
+            android:textColor="#000000"
+            android:textSize="50sp"
+            android:textStyle="bold"
+            android:gravity="center"
+            android:textAlignment="center" />
+    </LinearLayout>
+
+</androidx.constraintlayout.widget.ConstraintLayout>
