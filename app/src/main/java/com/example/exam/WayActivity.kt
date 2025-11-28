@@ -4,7 +4,7 @@ import android.content.Intent
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
-import android.widget.ImageView   // 👈 추가
+import android.widget.ImageView
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import com.google.firebase.database.*
@@ -19,11 +19,11 @@ class WayActivity : AppCompatActivity() {
         private const val DB_URL = "https://exam-afefa-default-rtdb.firebaseio.com"
     }
 
-    private lateinit var restRef: DatabaseReference
-    private var restListener: ValueEventListener? = null
-    private lateinit var tvTitle: TextView   // activity_way.xml 안의 @+id/tvTitle
+    // 🔹 Directions 전체를 바라보는 레퍼런스
+    private lateinit var directionsRef: DatabaseReference
+    private var directionsListener: ValueEventListener? = null
 
-    // 🔹 에너지 이미지 슬라이드용 ImageView
+    private lateinit var tvTitle: TextView   // activity_way.xml 안의 @+id/tvTitle
     private lateinit var imgEnergy: ImageView
 
     // 🔹 3초마다 바꿀 이미지 리스트 (img1 ~ img18)
@@ -59,27 +59,50 @@ class WayActivity : AppCompatActivity() {
     private val slideRunnable = object : Runnable {
         override fun run() {
             if (!this@WayActivity.isFinishing && !this@WayActivity.isDestroyed) {
-                // 현재 이미지 표시
                 imgEnergy.setImageResource(energyImages[currentImageIndex])
-                // 다음 인덱스로 이동 (18 이후에는 다시 0으로)
                 currentImageIndex = (currentImageIndex + 1) % energyImages.size
-                // 3초 후 다시 실행
                 slideHandler.postDelayed(this, 3_000L)
             }
         }
     }
+
+    // 🔹 감지할 장소 이름 리스트 (Directions 아래 child 이름들)
+    private val targetPlaces = listOf(
+        "화장실",
+        "메인홀",
+        "입구",
+        "출구",
+        "데이터보안활용융합",
+        "미래자동차",
+        "실감미디어",
+        "에너지신산업",
+        "인공지능",
+        "지능형로봇",
+        "차세대통신",
+        "이차전지",
+        "바이오헬스",
+        "빅데이터",
+        "차세대디스플레이",
+        "차세대반도체",
+        "그린바이오",
+        "사물인터넷",
+        "반도체소부장",
+        "에코업",
+        "첨단소재나노융합",
+        "항공드론"
+    )
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_way)
 
         tvTitle = findViewById(R.id.tvTitle)
-
-        // 🔹 ImageView 연결
         imgEnergy = findViewById(R.id.imgEnergy)
 
         val db = FirebaseDatabase.getInstance(DB_URL)
-        restRef = db.getReference("Directions").child("화장실")
+
+        // 🔹 이제는 Directions 전체를 바라보도록 변경
+        directionsRef = db.getReference("Directions")
     }
 
     override fun onStart() {
@@ -88,37 +111,63 @@ class WayActivity : AppCompatActivity() {
         // 🔹 이미지 슬라이드 시작
         slideHandler.post(slideRunnable)
 
-        restListener = object : ValueEventListener {
+        directionsListener = object : ValueEventListener {
             override fun onDataChange(snapshot: DataSnapshot) {
-                val intVal: Int? =
-                    snapshot.getValue(Int::class.java)
-                        ?: snapshot.getValue(String::class.java)?.toIntOrNull()
+                if (hasReturnedToMain) return  // 이미 메인으로 돌아갈 준비가 되어 있으면 더 이상 처리 X
 
-                if (intVal == 0 && !hasReturnedToMain) {
-                    hasReturnedToMain = true
+                // 🔹 우리가 관심 있는 장소들만 순회
+                for (place in targetPlaces) {
+                    val childSnap = snapshot.child(place)
 
-                    tvTitle.text = "목적지에\n도착했습니다."
+                    // 데이터가 없으면 건너뛰기
+                    if (!childSnap.exists()) continue
 
-                    handler.postDelayed({
-                        val intent = Intent(this@WayActivity, MainActivity::class.java)
-                        startActivity(intent)
-                        finish()
-                    }, 5_000)
+                    // Int 또는 String 둘 다 대응
+                    val intVal: Int? =
+                        childSnap.getValue(Int::class.java)
+                            ?: childSnap.getValue(String::class.java)?.toIntOrNull()
+
+                    when (intVal) {
+                        1 -> {
+                            // 👉 이동 중 상태라고 가정 (원하는 텍스트로 바꿔도 됨)
+                            tvTitle.text = "$place 로\n이동 중입니다."
+                            // 여기서는 메인으로 돌아가지는 않음
+                        }
+
+                        0 -> {
+                            // 👉 도착 상태
+                            hasReturnedToMain = true
+                            tvTitle.text = "$place 에\n도착했습니다."
+
+                            handler.postDelayed({
+                                val intent = Intent(this@WayActivity, MainActivity::class.java)
+                                startActivity(intent)
+                                finish()
+                            }, 5_000L)
+
+                            // 한 번만 처리하고 반복문 종료
+                            break
+                        }
+
+                        // 그 외 값은 무시
+                    }
                 }
             }
 
             override fun onCancelled(error: DatabaseError) {
-                // 필요하면 에러 처리
+                // 필요시 에러 처리
             }
         }
 
-        restRef.addValueEventListener(restListener as ValueEventListener)
+        directionsRef.addValueEventListener(directionsListener as ValueEventListener)
     }
 
     override fun onStop() {
         super.onStop()
-        restListener?.let { restRef.removeEventListener(it) }
-        restListener = null
+
+        // 🔹 리스너 제거
+        directionsListener?.let { directionsRef.removeEventListener(it) }
+        directionsListener = null
 
         // 🔹 도착 후 메인으로 돌아가는 딜레이 제거
         handler.removeCallbacksAndMessages(null)
