@@ -53,6 +53,7 @@ class WayActivity : AppCompatActivity() {
     // 🔹 "도착 후 5초 뒤 메인으로" 용 핸들러
     private val handler = Handler(Looper.getMainLooper())
     private var hasReturnedToMain = false    // 여러 번 호출되는 것 방지용
+    private val lastStatusMap = mutableMapOf<String, Int>()
 
     // 🔹 이미지 슬라이드 전용 핸들러/러너블
     private val slideHandler = Handler(Looper.getMainLooper())
@@ -113,44 +114,54 @@ class WayActivity : AppCompatActivity() {
 
         directionsListener = object : ValueEventListener {
             override fun onDataChange(snapshot: DataSnapshot) {
-                if (hasReturnedToMain) return  // 이미 메인으로 돌아갈 준비가 되어 있으면 더 이상 처리 X
+                if (hasReturnedToMain) return  // 이미 진짜 도착 처리된 뒤면 더 안 봄
 
-                // 🔹 우리가 관심 있는 장소들만 순회
+                var movingPlace: String? = null
+                var arrivedPlace: String? = null
+
                 for (place in targetPlaces) {
                     val childSnap = snapshot.child(place)
-
-                    // 데이터가 없으면 건너뛰기
                     if (!childSnap.exists()) continue
 
-                    // Int 또는 String 둘 다 대응
-                    val intVal: Int? =
+                    val intVal: Int =
                         childSnap.getValue(Int::class.java)
                             ?: childSnap.getValue(String::class.java)?.toIntOrNull()
+                            ?: continue
 
-                    when (intVal) {
-                        1 -> {
-                            // 👉 이동 중 상태라고 가정 (원하는 텍스트로 바꿔도 됨)
-                            tvTitle.text = "$place 로\n이동 중입니다."
-                            // 여기서는 메인으로 돌아가지는 않음
-                        }
+                    val lastVal = lastStatusMap[place]
 
-                        0 -> {
-                            // 👉 도착 상태
-                            hasReturnedToMain = true
-                            tvTitle.text = "$place 에\n도착했습니다."
-
-                            handler.postDelayed({
-                                val intent = Intent(this@WayActivity, MainActivity::class.java)
-                                startActivity(intent)
-                                finish()
-                            }, 5_000L)
-
-                            // 한 번만 처리하고 반복문 종료
-                            break
-                        }
-
-                        // 그 외 값은 무시
+                    // 🔹 1이면 "이동 중" (가장 우선)
+                    if (intVal == 1) {
+                        movingPlace = place
+                        lastStatusMap[place] = 1
+                        break   // 가장 먼저 발견된 이동중만 표시
                     }
+
+                    // 🔹 0인데, 바로 직전에 1이었다면 → 이제 막 도착한 것
+                    if (intVal == 0 && lastVal == 1) {
+                        arrivedPlace = place
+                        lastStatusMap[place] = 0
+                        break
+                    }
+
+                    // 그 외 값(처음부터 0이었던 것 등)은 그냥 상태만 기록
+                    lastStatusMap[place] = intVal
+                }
+
+                // 화면 반영
+                movingPlace?.let { place ->
+                    tvTitle.text = "$place (으)로\n이동 중입니다."
+                }
+
+                arrivedPlace?.let { place ->
+                    hasReturnedToMain = true
+                    tvTitle.text = "$place 에\n도착했습니다."
+
+                    handler.postDelayed({
+                        val intent = Intent(this@WayActivity, MainActivity::class.java)
+                        startActivity(intent)
+                        finish()
+                    }, 5_000L)
                 }
             }
 

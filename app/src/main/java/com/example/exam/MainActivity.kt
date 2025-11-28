@@ -11,10 +11,38 @@ class MainActivity : AppCompatActivity() {
     companion object {
         private const val DB_URL = "https://exam-afefa-default-rtdb.firebaseio.com"
 
+        // 화장실/입구/출구
         private const val KEY_REST = "화장실"
         private const val KEY_DOORWAY = "입구"
         private const val KEY_INFO_DESK = "출구"
 
+        // 🔹 감지할 모든 장소 (WayActivity 의 targetPlaces 와 동일하게)
+        private val KEYS_TO_CHECK = listOf(
+            "화장실",
+            "메인홀",
+            "입구",
+            "출구",
+            "데이터보안활용융합",
+            "미래자동차",
+            "실감미디어",
+            "에너지신산업",
+            "인공지능",
+            "지능형로봇",
+            "차세대통신",
+            "이차전지",
+            "바이오헬스",
+            "빅데이터",
+            "차세대디스플레이",
+            "차세대반도체",
+            "그린바이오",
+            "사물인터넷",
+            "반도체소부장",
+            "에코업",
+            "첨단소재나노융합",
+            "항공드론"
+        )
+
+        // 화면에 보여줄 이름 (특별히 다르게 표기하고 싶은 것만 따로 적고, 나머지는 key 그대로 쓰게 함)
         private val LOCATION_DISPLAY_NAMES = mapOf(
             KEY_REST to "화장실",
             KEY_DOORWAY to "입구",
@@ -38,7 +66,7 @@ class MainActivity : AppCompatActivity() {
                 if (alreadyStartedWay) return
 
                 // 우리가 감지하고 싶은 키들 목록
-                val keysToCheck = listOf(KEY_REST, KEY_DOORWAY, KEY_INFO_DESK)
+                val keysToCheck = KEYS_TO_CHECK
 
                 for (key in keysToCheck) {
                     val child = snapshot.child(key)
